@@ -5,10 +5,75 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="A simple welcome page for my new website.">
     <title>My Web Page</title>
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #333333;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #1a1a1a;
+            --text-color: #f0f0f0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        #theme-toggle {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            background-color: var(--text-color);
+            color: var(--bg-color);
+            font-weight: bold;
+        }
+    </style>
+    <script>
+        // Apply theme early to prevent FOUC
+        (function() {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        })();
+    </script>
 </head>
 <body>
     <main>
         <h1>Welcome to my website</h1>
+        <button id="theme-toggle" aria-label="Toggle theme">Toggle Theme</button>
     </main>
+
+    <script>
+        const themeToggle = document.getElementById('theme-toggle');
+
+        function updateToggleButton(theme) {
+            const text = theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+            themeToggle.textContent = text;
+            themeToggle.setAttribute('aria-label', text);
+        }
+
+        // Initialize button text
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        updateToggleButton(currentTheme);
+
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateToggleButton(newTheme);
+        });
+    </script>
 </body>
 </html>
