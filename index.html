@@ -5,10 +5,95 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="A simple welcome page for my new website.">
     <title>My Web Page</title>
+    <script>
+        (function() {
+            try {
+                const theme = localStorage.getItem('theme') || 'dark';
+                document.documentElement.setAttribute('data-theme', theme);
+            } catch (e) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
+    </script>
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #000000;
+            --button-bg: #eeeeee;
+            --button-text: #000000;
+            color-scheme: light;
+        }
+
+        [data-theme='dark'] {
+            --bg-color: #1a1a1a;
+            --text-color: #ffffff;
+            --button-bg: #333333;
+            --button-text: #ffffff;
+            color-scheme: dark;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: sans-serif;
+        }
+
+        main {
+            text-align: center;
+        }
+
+        #theme-toggle {
+            padding: 10px 20px;
+            cursor: pointer;
+            background-color: var(--button-bg);
+            color: var(--button-text);
+            border: 1px solid var(--text-color);
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+            margin-top: 20px;
+            font-size: 1rem;
+            border-radius: 5px;
+        }
+    </style>
 </head>
 <body>
     <main>
         <h1>Welcome to my website</h1>
+        <button id="theme-toggle"></button>
     </main>
+    <script>
+        const toggleButton = document.getElementById('theme-toggle');
+
+        function updateButton(theme) {
+            if (theme === 'dark') {
+                toggleButton.textContent = 'Switch to Light Mode';
+                toggleButton.setAttribute('aria-label', 'Switch to light mode');
+            } else {
+                toggleButton.textContent = 'Switch to Dark Mode';
+                toggleButton.setAttribute('aria-label', 'Switch to dark mode');
+            }
+        }
+
+        const initialTheme = document.documentElement.getAttribute('data-theme');
+        updateButton(initialTheme);
+
+        toggleButton.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+            document.documentElement.setAttribute('data-theme', newTheme);
+            try {
+                localStorage.setItem('theme', newTheme);
+            } catch (e) {
+                console.error('Failed to save theme to localStorage', e);
+            }
+            updateButton(newTheme);
+        });
+    </script>
 </body>
 </html>
