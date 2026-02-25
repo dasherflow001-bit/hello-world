@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.log
+verification/
+.pytest_cache/
+screenshots/
