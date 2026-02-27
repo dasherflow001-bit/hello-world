@@ -5,10 +5,107 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="A simple welcome page for my new website.">
     <title>My Web Page</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --text-color: #ffffff;
+            --border-color: #333333;
+            color-scheme: dark;
+        }
+
+        [data-theme='light'] {
+            --bg-color: #ffffff;
+            --text-color: #121212;
+            --border-color: #cccccc;
+            color-scheme: light;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        /* Only apply transitions after page load to prevent FOUC transitions */
+        body.loaded,
+        body.loaded #theme-toggle {
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+        }
+
+        main {
+            text-align: center;
+        }
+
+        #theme-toggle {
+            padding: 10px 20px;
+            cursor: pointer;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+    </style>
+    <script>
+        // Inline script to prevent FOUC
+        (function() {
+            try {
+                let savedTheme = localStorage.getItem('theme');
+                if (!savedTheme) {
+                    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+                        savedTheme = 'light';
+                    } else {
+                        savedTheme = 'dark';
+                    }
+                }
+                document.documentElement.setAttribute('data-theme', savedTheme);
+            } catch (e) {
+                console.error('Failed to access localStorage', e);
+            }
+        })();
+
+        // Add 'loaded' class after load
+        window.addEventListener('load', () => {
+            document.body.classList.add('loaded');
+        });
+    </script>
 </head>
 <body>
     <main>
         <h1>Welcome to my website</h1>
+        <button id="theme-toggle"></button>
+        <script>
+            (function() {
+                const toggle = document.getElementById('theme-toggle');
+                const html = document.documentElement;
+
+                function updateButton(theme) {
+                    if (theme === 'dark') {
+                        toggle.textContent = 'Switch to Light Mode';
+                        toggle.setAttribute('aria-label', 'Switch to light mode');
+                    } else {
+                        toggle.textContent = 'Switch to Dark Mode';
+                        toggle.setAttribute('aria-label', 'Switch to dark mode');
+                    }
+                }
+
+                // Initial button state sync
+                const currentTheme = html.getAttribute('data-theme');
+                updateButton(currentTheme);
+
+                toggle.addEventListener('click', () => {
+                    const newTheme = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                    html.setAttribute('data-theme', newTheme);
+                    localStorage.setItem('theme', newTheme);
+                    updateButton(newTheme);
+                });
+            })();
+        </script>
     </main>
 </body>
 </html>
