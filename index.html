@@ -3,12 +3,108 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="A simple welcome page for my new website.">
+    <meta name="description" content="A simple welcome page with dark mode support.">
     <title>My Web Page</title>
+    <script>
+        (function() {
+            try {
+                const storedTheme = localStorage.getItem('theme');
+                const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                const theme = storedTheme || (systemPrefersDark ? 'dark' : 'dark'); // Force dark as default for now as requested
+                // Wait, user just said "turn to dark mode". I'll make dark the default if no preference.
+                // Actually, if I use system preference it might be light. Let's stick to dark as default as requested.
+                const finalTheme = storedTheme || 'dark';
+                document.documentElement.setAttribute('data-theme', finalTheme);
+            } catch (e) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
+    </script>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --text-color: #ffffff;
+            --border-color: #333333;
+            color-scheme: dark;
+        }
+
+        [data-theme='light'] {
+            --bg-color: #ffffff;
+            --text-color: #000000;
+            --border-color: #cccccc;
+            color-scheme: light;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            transition: none;
+        }
+
+        body.loaded {
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        main {
+            text-align: center;
+            padding: 2rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            transition: border-color 0.3s;
+        }
+
+        #theme-toggle {
+            margin-top: 1rem;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            background-color: var(--text-color);
+            color: var(--bg-color);
+            border: none;
+            border-radius: 4px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+    </style>
 </head>
 <body>
     <main>
         <h1>Welcome to my website</h1>
+        <button id="theme-toggle" aria-label="Toggle theme">Switch to Light Mode</button>
     </main>
+    <script>
+        const toggleBtn = document.getElementById('theme-toggle');
+
+        function updateThemeUI(theme) {
+            if (theme === 'light') {
+                toggleBtn.textContent = 'Switch to Dark Mode';
+                toggleBtn.setAttribute('aria-label', 'Switch to Dark Mode');
+            } else {
+                toggleBtn.textContent = 'Switch to Light Mode';
+                toggleBtn.setAttribute('aria-label', 'Switch to Light Mode');
+            }
+        }
+
+        // Initialize UI
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        updateThemeUI(currentTheme);
+
+        window.addEventListener('DOMContentLoaded', () => {
+            document.body.classList.add('loaded');
+        });
+
+        toggleBtn.addEventListener('click', () => {
+            const theme = document.documentElement.getAttribute('data-theme');
+            const newTheme = theme === 'dark' ? 'light' : 'dark';
+
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeUI(newTheme);
+        });
+    </script>
 </body>
 </html>
