@@ -5,10 +5,100 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="A simple welcome page for my new website.">
     <title>My Web Page</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --text-color: #ffffff;
+            --border-color: #333333;
+            color-scheme: dark;
+        }
+
+        [data-theme='light'] {
+            --bg-color: #ffffff;
+            --text-color: #121212;
+            --border-color: #dddddd;
+            color-scheme: light;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: sans-serif;
+        }
+
+        body.loaded {
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        main {
+            text-align: center;
+        }
+
+        #theme-toggle {
+            padding: 10px 20px;
+            cursor: pointer;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+        }
+    </style>
+    <script>
+        (function() {
+            try {
+                let theme = localStorage.getItem('theme');
+                if (!theme) {
+                    theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+                }
+                document.documentElement.setAttribute('data-theme', theme);
+            } catch (e) {
+                console.error('Failed to load theme:', e);
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
+    </script>
 </head>
 <body>
     <main>
         <h1>Welcome to my website</h1>
+        <button id="theme-toggle" aria-label="Switch to light theme">Switch to light theme</button>
     </main>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const toggleButton = document.getElementById('theme-toggle');
+
+            function updateUI(theme) {
+                const isDark = theme === 'dark';
+                toggleButton.textContent = isDark ? 'Switch to light theme' : 'Switch to dark theme';
+                toggleButton.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+            }
+
+            // Sync button state on load
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            updateUI(currentTheme);
+
+            // Enable transitions after initial load
+            document.body.classList.add('loaded');
+
+            toggleButton.addEventListener('click', () => {
+                const oldTheme = document.documentElement.getAttribute('data-theme');
+                const newTheme = oldTheme === 'dark' ? 'light' : 'dark';
+
+                document.documentElement.setAttribute('data-theme', newTheme);
+                try {
+                    localStorage.setItem('theme', newTheme);
+                } catch (e) {
+                    console.error('Failed to save theme:', e);
+                }
+                updateUI(newTheme);
+            });
+        });
+    </script>
 </body>
 </html>
