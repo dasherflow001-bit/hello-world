@@ -5,10 +5,103 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="A simple welcome page for my new website.">
     <title>My Web Page</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --text-color: #ffffff;
+            --border-color: #333333;
+            color-scheme: dark;
+        }
+
+        [data-theme='light'] {
+            --bg-color: #ffffff;
+            --text-color: #121212;
+            --border-color: #cccccc;
+            color-scheme: light;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: sans-serif;
+        }
+
+        body.loaded, body.loaded #theme-toggle, body.loaded main {
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+        }
+
+        main {
+            text-align: center;
+            padding: 2rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+        }
+
+        #theme-toggle {
+            margin-top: 1rem;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+        }
+    </style>
+    <script>
+        (function() {
+            try {
+                const savedTheme = localStorage.getItem('theme');
+                const systemPrefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+                const initialTheme = savedTheme || (systemPrefersLight ? 'light' : 'dark');
+                if (initialTheme === 'light') {
+                    document.documentElement.setAttribute('data-theme', 'light');
+                }
+            } catch (e) {
+                console.error("Error initializing theme:", e);
+            }
+        })();
+    </script>
 </head>
 <body>
     <main>
         <h1>Welcome to my website</h1>
+        <button id="theme-toggle" aria-label="Toggle theme">Switch to light mode</button>
     </main>
+    <script>
+        const themeToggle = document.getElementById('theme-toggle');
+
+        function updateToggleButton(theme) {
+            const isLight = theme === 'light';
+            themeToggle.textContent = isLight ? 'Switch to dark mode' : 'Switch to light mode';
+            themeToggle.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
+        }
+
+        // Synchronize initial button state
+        const currentTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+        updateToggleButton(currentTheme);
+
+        themeToggle.addEventListener('click', () => {
+            const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+            const newTheme = isLight ? 'dark' : 'light';
+
+            if (newTheme === 'light') {
+                document.documentElement.setAttribute('data-theme', 'light');
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+            }
+
+            localStorage.setItem('theme', newTheme);
+            updateToggleButton(newTheme);
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            document.body.classList.add('loaded');
+        });
+    </script>
 </body>
 </html>
